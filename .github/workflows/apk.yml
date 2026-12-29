@@ -1,0 +1,38 @@
+name: APK
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: kittoku/Open-SSTP-Client
+          ref: 5f97511c3afff7dcf76b763882e0e29207ad1a36
+          path: app-src
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Add one-button screen
+        run: |
+          cp OneTapActivity.kt app-src/app/src/main/java/kittoku/osc/activity/
+          python3 - <<'PY'
+          p = 'app-src/app/src/main/AndroidManifest.xml'
+          head, app = open(p).read().split('<application', 1)
+          app = app.replace('android.intent.category.LAUNCHER', 'android.intent.category.DEFAULT', 1)
+          new = '''<activity android:name=".activity.OneTapActivity" android:exported="true">
+          <intent-filter>
+          <action android:name="android.intent.action.MAIN" />
+          <category android:name="android.intent.category.LAUNCHER" />
+          </intent-filter>
+          </activity>
+          </application>'''
+          open(p, 'w').write(head + '<application' + app.replace('</application>', new))
+          PY
+      - run: bash gradlew assembleDebug
+        working-directory: app-src
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vpn-apk
+          path: app-src/app/build/outputs/apk/debug/*.apk
