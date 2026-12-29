@@ -1,5 +1,7 @@
 name: APK
 on: workflow_dispatch
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -36,3 +38,6 @@ jobs:
         with:
           name: vpn-apk
           path: app-src/app/build/outputs/apk/debug/*.apk
+      - run: gh release create v${{ github.run_number }} app-src/app/build/outputs/apk/debug/*.apk --title "VPN v${{ github.run_number }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
